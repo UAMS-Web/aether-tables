@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Tables\Tests;
 use Illuminate\Foundation\Application;
 use Maatwebsite\Excel\ExcelServiceProvider;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\Tables\ServiceProvider;
 use UAMSWeb\Aether\Tables\Tests\Support\Doubles\TriggerActivated;
 
@@ -97,5 +98,8 @@ abstract class TestCase extends AddonTestCase
 
         // Listen for the test double that stands in for the host site's trigger event
         $app['config']->set('tables.trigger_event', TriggerActivated::class);
+
+        // Bind the one registry a host's page builder provider would share
+        $app->singleton(BlockRegistry::class);
     }
 }

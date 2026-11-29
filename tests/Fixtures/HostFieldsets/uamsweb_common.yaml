@@ -1,0 +1,14 @@
+title: 'Stand-in for the host fieldset uamsweb_common'
+fields:
+  -
+    handle: align_other
+    field:
+      type: text
+  -
+    handle: heading_level
+    field:
+      type: text
+  -
+    handle: true_false
+    field:
+      type: text

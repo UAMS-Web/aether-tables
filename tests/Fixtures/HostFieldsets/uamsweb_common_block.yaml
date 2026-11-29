@@ -1,0 +1,6 @@
+title: 'Stand-in for the host fieldset uamsweb_common_block'
+fields:
+  -
+    handle: description_bard
+    field:
+      type: text
