@@ -42,7 +42,7 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * The directory of the page builder's shipped registry data, which names the sets it registers itself.
      */
-    private string $pageBuilderRegistryDirectory = '';
+    private string $pageBuilderRegistryDirectory;
 
     /**
      * Antlers modifiers this add-on provides.
@@ -99,7 +99,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->singleton(TableCellSanitizer::class);
 
         // Find the page builder's shipped registry data, which names the sets it registers itself
-        $this->pageBuilderRegistryDirectory = dirname((string) new \ReflectionClass(BlockRegistry::class)->getFileName(), 2).'/resources/registry';
+        $this->pageBuilderRegistryDirectory = $this->shippedRegistryDirectory();
 
         // Register the set once every provider has registered
         $this->app->booted(fn () => $this->registerTableSet());
@@ -143,6 +143,16 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
+     * The directory of the installed page builder's shipped registry data.
+     */
+    protected function shippedRegistryDirectory(): string
+    {
+        // A class loaded from disk always has a file name; the cast narrows `string|false` for analysis
+        // @pest-mutate-ignore: RemoveStringCast
+        return dirname((string) new \ReflectionClass(BlockRegistry::class)->getFileName(), 2).'/resources/registry';
+    }
+
+    /**
      * Register the table Bard set with the page builder.
      *
      * A page builder release that still ships the set registers it under its own copy of
@@ -161,8 +171,8 @@ class ServiceProvider extends AddonServiceProvider
         }
 
         // Register the set under this add-on's fieldset, with the picker entry the site shows today
+        // (the registry derives the display name `Table` from the handle)
         $registry->registerSet(self::TABLE_SET, self::TABLE_SET_FIELDSET, [
-            'display' => 'Table',
             'instructions' => 'Add a data table with headers, rows and columns.',
             'icon' => 'layout-grid-dots',
             'group' => 'text',
@@ -179,6 +189,8 @@ class ServiceProvider extends AddonServiceProvider
     {
         // Read the page builder's shipped set list, from the directory its default registrations read
         $file = $this->pageBuilderRegistryDirectory.'/sets.json';
+        // A file `is_file` accepts is read whole; the cast narrows `string|false` for analysis
+        // @pest-mutate-ignore: RemoveStringCast
         $sets = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
 
         return is_array($sets) && array_key_exists(self::TABLE_SET, $sets);
