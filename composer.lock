@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a1309d349a94bcb905ee04f78bf59b4f",
+    "content-hash": "5ef6f5d4b861e79817380832096961f6",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -1012,6 +1012,85 @@
                 }
             ],
             "time": "2025-12-03T09:33:47+00:00"
+        },
+        {
+            "name": "giggsey/libphonenumber-for-php-lite",
+            "version": "9.0.44",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/giggsey/libphonenumber-for-php-lite.git",
+                "reference": "7426d985389f12e0cb030e5b8b2d7a913a9a4592"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/giggsey/libphonenumber-for-php-lite/zipball/7426d985389f12e0cb030e5b8b2d7a913a9a4592",
+                "reference": "7426d985389f12e0cb030e5b8b2d7a913a9a4592",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1",
+                "symfony/polyfill-mbstring": "^1.17"
+            },
+            "conflict": {
+                "giggsey/libphonenumber-for-php": "*"
+            },
+            "require-dev": {
+                "ext-dom": "*",
+                "friendsofphp/php-cs-fixer": "^3.71",
+                "infection/infection": "^0.29|^0.31.0",
+                "nette/php-generator": "^4.1",
+                "php-coveralls/php-coveralls": "^2.7",
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.1.7",
+                "phpstan/phpstan-deprecation-rules": "^2.0.1",
+                "phpstan/phpstan-phpunit": "^2.0.4",
+                "phpstan/phpstan-strict-rules": "^2.0.3",
+                "phpunit/phpunit": "^10.5.45",
+                "symfony/console": "^6.4",
+                "symfony/filesystem": "^6.4",
+                "symfony/process": "^6.4"
+            },
+            "suggest": {
+                "giggsey/libphonenumber-for-php": "Use libphonenumber-for-php for geocoding, carriers, timezones and matching"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "9.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "libphonenumber\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Joshua Gigg",
+                    "email": "giggsey@gmail.com",
+                    "homepage": "https://giggsey.com/"
+                }
+            ],
+            "description": "A lite version of giggsey/libphonenumber-for-php, which is a PHP Port of Google's libphonenumber",
+            "homepage": "https://github.com/giggsey/libphonenumber-for-php-lite",
+            "keywords": [
+                "geocoding",
+                "geolocation",
+                "libphonenumber",
+                "mobile",
+                "phonenumber",
+                "validation"
+            ],
+            "support": {
+                "issues": "https://github.com/giggsey/libphonenumber-for-php-lite/issues",
+                "source": "https://github.com/giggsey/libphonenumber-for-php-lite"
+            },
+            "time": "2026-11-20T14:34:10+00:00",
+            "published-time": "2026-11-23T08:47:33+00:00"
         },
         {
             "name": "graham-campbell/result-type",
@@ -4346,6 +4425,79 @@
                 "source": "https://github.com/antonioribeiro/google2fa"
             },
             "time": "2026-08-15T13:22:01+00:00"
+        },
+        {
+            "name": "propaganistas/laravel-phone",
+            "version": "6.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Propaganistas/Laravel-Phone.git",
+                "reference": "7433d79ea4b1f7cd07e752ba9c0fce3ac2898362"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Propaganistas/Laravel-Phone/zipball/7433d79ea4b1f7cd07e752ba9c0fce3ac2898362",
+                "reference": "7433d79ea4b1f7cd07e752ba9c0fce3ac2898362",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "giggsey/libphonenumber-for-php-lite": "^9.0",
+                "illuminate/contracts": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "illuminate/validation": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.21",
+                "orchestra/testbench": "*",
+                "phpunit/phpunit": "^11.5.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Propaganistas\\LaravelPhone\\PhoneServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
+                "psr-4": {
+                    "Propaganistas\\LaravelPhone\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Propaganistas",
+                    "email": "Propaganistas@users.noreply.github.com"
+                }
+            ],
+            "description": "Adds phone number functionality to Laravel based on Google's libphonenumber API.",
+            "keywords": [
+                "laravel",
+                "libphonenumber",
+                "phone",
+                "validation"
+            ],
+            "support": {
+                "issues": "https://github.com/Propaganistas/Laravel-Phone/issues",
+                "source": "https://github.com/Propaganistas/Laravel-Phone/tree/6.1.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Propaganistas",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-02T06:58:06+00:00",
+            "published-time": "2026-10-02T06:58:42+00:00"
         },
         {
             "name": "psr/clock",
@@ -9332,6 +9484,239 @@
             "time": "2025-12-02T11:56:42+00:00"
         },
         {
+            "name": "uams-web/aether-enums",
+            "version": "v0.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-enums.git",
+                "reference": "0e6a4ba6301c8e3a22664ad1cec9a0bc09103658"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-enums/zipball/0e6a4ba6301c8e3a22664ad1cec9a0bc09103658",
+                "reference": "0e6a4ba6301c8e3a22664ad1cec9a0bc09103658",
+                "shasum": ""
+            },
+            "require": {
+                "maatwebsite/excel": "^4.0",
+                "php": "^8.4",
+                "statamic/cms": "^6.35"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\Enums\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Enums",
+                    "description": "The shared enums, and the commands that regenerate them from their sources."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\Enums\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "The enums UAMS Statamic sites read (countries, currencies, languages, U.S. geography, MIME types, schema.org and standard classifications) and the commands that regenerate them.",
+            "homepage": "https://github.com/UAMS-Web/aether-enums",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-enums/issues",
+                "source": "https://github.com/UAMS-Web/aether-enums"
+            },
+            "time": "2026-11-24T22:57:33+00:00",
+            "published-time": "2026-11-24T23:37:15+00:00"
+        },
+        {
+            "name": "uams-web/aether-fieldtypes",
+            "version": "v0.4.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
+                "reference": "a78bc97f6a6b40ad7d11c3a94ea6e63210769d7c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/a78bc97f6a6b40ad7d11c3a94ea6e63210769d7c",
+                "reference": "a78bc97f6a6b40ad7d11c3a94ea6e63210769d7c",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "propaganistas/laravel-phone": "^6.0",
+                "statamic/cms": "^6.35",
+                "uams-web/aether-enums": "^0.2"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "phpstan/phpstan-mockery": "^2.0",
+                "rector/rector": "^2.7",
+                "uams-web/aether-form-settings": "^0.5",
+                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+            },
+            "suggest": {
+                "uams-web/aether-form-settings": "Evaluates the field conditions the Replicator rules read through FieldRequiredHelper",
+                "uams-web/aether-people": "Provides the people editing scope the Entries picker applies to a scoped editor"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\Fieldtypes\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Fieldtypes",
+                    "description": "Shared fieldtype traits, Control Panel JavaScript, a public Alpine helper and an owner check for each fieldtype handle and component name."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\Fieldtypes\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "The shared fieldtype add-on for UAMS Statamic sites: the traits, Control Panel JavaScript, public Alpine helper and owner check that every fieldtype family builds on.",
+            "homepage": "https://github.com/UAMS-Web/aether-fieldtypes",
+            "keywords": [
+                "fieldtypes",
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
+                "source": "https://github.com/UAMS-Web/aether-fieldtypes"
+            },
+            "time": "2026-11-29T21:02:19+00:00",
+            "published-time": "2026-11-29T21:07:43+00:00"
+        },
+        {
+            "name": "uams-web/aether-page-builder",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-page-builder.git",
+                "reference": "5096c0afbef1cdded231492e0c238a16aa579e39"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/5096c0afbef1cdded231492e0c238a16aa579e39",
+                "reference": "5096c0afbef1cdded231492e0c238a16aa579e39",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.35",
+                "uams-web/aether-fieldtypes": ">=0.1 <1.0"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.1.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\PageBuilder\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Page Builder",
+                    "description": "The page builder shared by the UAMS Aether Statamic add-ons."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\PageBuilder\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "The page builder shared by the UAMS Aether Statamic add-ons.",
+            "homepage": "https://github.com/UAMS-Web/aether-page-builder",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
+                "source": "https://github.com/UAMS-Web/aether-page-builder"
+            },
+            "time": "2026-11-29T00:20:49+00:00",
+            "published-time": "2026-11-29T02:02:13+00:00"
+        },
+        {
             "name": "ueberdosis/tiptap-php",
             "version": "2.2.1",
             "source": {
@@ -14314,5 +14699,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

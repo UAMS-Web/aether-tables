@@ -71,3 +71,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Waiting for the decision in `UAMS-Web/uams-statamic#261`: the package is already tagged and listed, and a listing with no license grants consumers nothing. A license other than MIT: the precedent repository uses MIT and nothing recorded favors a different one.
 
 **Companion.** `UAMS-Web/aether-tables#48`.
+
+---
+
+## 2026-11-29: Moved the tables blueprint and Table set in, and registered the set with the page builder
+
+**Decision.** The `table` blueprint is served here as the `tables` collection's own (`Blueprint::addNamespace('collections.tables', ...)`), and the `table` Bard set is registered with `uams-web/aether-page-builder` under the fieldset `aether-tables::uamsweb_set_table`. Every handle is unchanged, and both files are byte-identical to the site's copies. The add-on requires the page builder (`>=0.1 <1.0`). The set is registered only when the registry does not already hold `table` and the installed page builder's shipped `sets.json` does not name it, because the registry refuses a second fieldset for a handle and the page builder v0.1.0 still ships an identical copy. The collection definition, its entries, and the fieldsets the blueprint and set import stay in the site.
+
+**Why.** Stored entries and Bard content refer to the handles by name, so a rename would strand them. Registering after every provider has registered, and yielding to the page builder's own copy, lets this add-on and a page builder that drops the set install in either order without a collision, as `aether-knowledge-base` does for its topics block.
+
+**Rejected.** Registering unconditionally: it throws on the page builder v0.1.0's copy. A soft dependency guarded by `class_exists`: the registry class is needed to test the registration, and the sibling add-ons already require the page builder. Moving the shared `uamsweb_common_table*` fieldsets with the blueprint: the page builder's blocks import the same fieldsets by their unprefixed handles, so they move on their own ticket.
+
+**Companion.** `UAMS-Web/aether-tables#91`.

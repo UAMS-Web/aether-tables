@@ -1,0 +1,22 @@
+title: 'Stand-in for the host fieldset uamsweb_common_table'
+fields:
+  -
+    handle: caption
+    field:
+      type: text
+  -
+    handle: first_column_headers
+    field:
+      type: text
+  -
+    handle: first_row_headers
+    field:
+      type: text
+  -
+    handle: last_row_footers
+    field:
+      type: text
+  -
+    handle: table_data
+    field:
+      type: text

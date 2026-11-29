@@ -8,12 +8,16 @@ Table sanitizing and pasted-table handling for Statamic's editors, by UAMS Web S
 - Pasted-table parsing: the `table_data_paste_trigger` trigger turns pasted HTML, TSV or CSV into the `table_data` value.
 - Spreadsheet import: the `table_data_importer_trigger` trigger reads an uploaded spreadsheet asset into `table_data`.
 
-The Table set's template, script and styles belong to the site's theme and stay in the site.
+- The `tables` collection's `table` blueprint, served as the collection's own with its handle unchanged, and the `table` Bard set, registered with [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder) as `aether-tables::uamsweb_set_table`. The page builder ships its own identical copy of the set until it drops it, and the registry keeps that copy while it exists.
+
+The collection definition, its entries, the fieldsets the blueprint and set import (`uamsweb_common`, `uamsweb_common_block`, `uamsweb_common_table`, `uamsweb_common_table_features`, `uamsweb_common_table_style` and `uamsweb_computed_content_usage`), and the Table set's template, script and styles belong to the site and stay in the site.
 
 ## Requirements
 
 - PHP 8.4 or later
 - Statamic 6.35 or later
+- [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder), which holds the registry the Table set registers with
+- A host application that supplies the fieldsets listed above, which the blueprint and set import by their unprefixed handles
 
 ## Installation
 

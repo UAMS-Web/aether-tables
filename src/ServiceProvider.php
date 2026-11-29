@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\Tables;
 
 use Illuminate\Support\Facades\Event;
+use Statamic\Facades\Blueprint;
 use Statamic\Modifiers\Modifier;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\Tables\Listeners\HandlePasteTableDataTrigger;
 use UAMSWeb\Aether\Tables\Listeners\HandleTableDataImporterTrigger;
 use UAMSWeb\Aether\Tables\Modifiers\SanitizeTableCell;
@@ -22,6 +24,26 @@ use UAMSWeb\Aether\Tables\Services\TableCellSanitizer;
  */
 class ServiceProvider extends AddonServiceProvider
 {
+    /**
+     * The handle of the collection whose blueprint this add-on serves.
+     */
+    public const string COLLECTION = 'tables';
+
+    /**
+     * The handle the table Bard set is registered under.
+     */
+    public const string TABLE_SET = 'table';
+
+    /**
+     * The namespaced fieldset that defines the table Bard set.
+     */
+    public const string TABLE_SET_FIELDSET = 'aether-tables::uamsweb_set_table';
+
+    /**
+     * The directory of the page builder's shipped registry data, which names the sets it registers itself.
+     */
+    private string $pageBuilderRegistryDirectory = '';
+
     /**
      * Antlers modifiers this add-on provides.
      *
@@ -75,6 +97,12 @@ class ServiceProvider extends AddonServiceProvider
 
         // Share one sanitizer
         $this->app->singleton(TableCellSanitizer::class);
+
+        // Find the page builder's shipped registry data, which names the sets it registers itself
+        $this->pageBuilderRegistryDirectory = dirname((string) new \ReflectionClass(BlockRegistry::class)->getFileName(), 2).'/resources/registry';
+
+        // Register the set once every provider has registered
+        $this->app->booted(fn () => $this->registerTableSet());
     }
 
     /**
@@ -82,6 +110,9 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
+        // Serve the blueprint as the collection's own, with its handle unchanged
+        Blueprint::addNamespace('collections.'.self::COLLECTION, self::collectionBlueprintPath());
+
         // Offer the config file for publishing to the host's config directory
         $this->publishes([
             __DIR__.'/../config/tables.php' => config_path('tables.php'),
@@ -101,6 +132,56 @@ class ServiceProvider extends AddonServiceProvider
             Event::listen($event, HandleTableDataImporterTrigger::class);
             Event::listen($event, HandlePasteTableDataTrigger::class);
         }
+    }
+
+    /**
+     * The directory holding the `tables` collection's blueprint.
+     */
+    public static function collectionBlueprintPath(): string
+    {
+        return __DIR__.'/../resources/collection-blueprints/'.self::COLLECTION;
+    }
+
+    /**
+     * Register the table Bard set with the page builder.
+     *
+     * A page builder release that still ships the set registers it under its own copy of
+     * the fieldset, and the registry refuses a second fieldset for a handle, whichever
+     * registers first. This provider can run before or after the page builder fills its
+     * registry, so the registry alone cannot say whether the page builder will register the
+     * set; the page builder's shipped `sets.json` does. The set is left alone when either
+     * names it. Both copies define the same fields.
+     */
+    private function registerTableSet(): void
+    {
+        // Leave the set to the page builder release that registers it
+        $registry = $this->app->make(BlockRegistry::class);
+        if (in_array(self::TABLE_SET, $registry->handles(BlockRegistry::SET), true) || $this->pageBuilderShipsTableSet()) {
+            return;
+        }
+
+        // Register the set under this add-on's fieldset, with the picker entry the site shows today
+        $registry->registerSet(self::TABLE_SET, self::TABLE_SET_FIELDSET, [
+            'display' => 'Table',
+            'instructions' => 'Add a data table with headers, rows and columns.',
+            'icon' => 'layout-grid-dots',
+            'group' => 'text',
+            'order' => 20,
+        ]);
+    }
+
+    /**
+     * Whether the installed page builder registers the table set by default.
+     *
+     * @return bool True when its `sets.json` names the handle.
+     */
+    private function pageBuilderShipsTableSet(): bool
+    {
+        // Read the page builder's shipped set list, from the directory its default registrations read
+        $file = $this->pageBuilderRegistryDirectory.'/sets.json';
+        $sets = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+
+        return is_array($sets) && array_key_exists(self::TABLE_SET, $sets);
     }
 
     /**
