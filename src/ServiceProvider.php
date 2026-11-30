@@ -122,7 +122,7 @@ class ServiceProvider extends AddonServiceProvider
         // modifier on content data and otherwise skips it, silently returning the
         // raw value; its default allowlist includes modifiers under `App\Modifiers`
         // but not an add-on's. Table cells are content data, so without this the
-        // sanitizer would not run and a cell would render unsanitized.
+        // sanitizer would not run and a cell would render without sanitizing.
         $this->allowModifierOnContent('sanitize_table_cell');
 
         // Listen for the host's trigger event, when the host names one

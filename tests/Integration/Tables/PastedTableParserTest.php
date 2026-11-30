@@ -13,7 +13,7 @@ use UAMSWeb\Aether\Tables\Services\PastedTableParser;
  * so links survive and scripts are stripped.
  *
  * Mutation: the behavioral mutants are killed (delimiter choice, section
- * flattening incl. `tfoot`, cell/row trimming, multibyte handling, normalization).
+ * flattening incl. `tfoot`, cell/row trimming, multi-byte handling, normalization).
  * The residual survivors are equivalent mutants — `strtolower()` on DOM node names
  * that libxml already lower-cases for HTML, the libxml error-state toggles and
  * cleanup calls, the always-set `ownerDocument` null-safe operator, the redundant
@@ -147,7 +147,7 @@ it('ignores whitespace text nodes between and inside HTML cells', function (): v
     ]);
 });
 
-it('preserves multibyte (UTF-8) characters in an HTML cell', function (): void {
+it('preserves multi-byte (UTF-8) characters in an HTML cell', function (): void {
     expect(parsePastedTable('<table><tr><td>café — über</td></tr></table>'))->toBe([
         ['cells' => ['café — über']],
     ]);
