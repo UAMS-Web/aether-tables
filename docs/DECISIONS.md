@@ -1,6 +1,6 @@
 # Decision log
 
-The canonical record of **why** this repository is the way it is: the reasoning and the **rejected alternatives** behind decisions that have closed. It is the guard against silently relitigating a settled decision.
+The canonical record of **why** this repository is the way it is: the reasoning and the **rejected alternatives** behind decisions that have closed. It is the guard against silently reopening a settled decision.
 
 **Consult it before acting.** Before proposing a change, reopening a question, or picking an approach, check here first: the path under consideration may already be a decided-and-recorded one, or an explicitly rejected one. If it is, follow the record (or make the case to revisit it); do not quietly re-decide.
 
@@ -54,7 +54,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Decision.** The sanitizer, the pasted-table parser, the `sanitize_table_cell` modifier and the two trigger listeners live here, with their tests. The config file is `config/tables.php`, merged under the unchanged `tables` key and published with the tag `aether-tables-config`; this replaces the `config/aether-tables.php` of the entry above. The listeners take the site's trigger event as an object with `entry`, `triggerHandle` and `formValues`, registered for the class named in `tables.trigger_event` (default `App\Events\TriggerActivated`), so nothing under `src/` imports from `App\`. The add-on adds its modifier to `statamic.antlers.allowedContentModifiers`. It carries its own `SpreadsheetImport`. The Table set's template, script and styles stay in the site.
 
-**Why.** Every handle and key stays as it is, so stored entries and the importer's writes are unaffected. Statamic runs only allowlisted modifiers on content data, and its default list covers `App\Modifiers` but not an add-on's, so without the allowlist entry the sanitizer would be skipped silently and cells would render unsanitized once the site deletes its copy. The site's `SpreadsheetImport` is also used by another site class, so the site keeps its copy.
+**Why.** Every handle and key stays as it is, so stored entries and the importer's writes are unaffected. Statamic runs only allowlisted modifiers on content data, and its default list covers `App\Modifiers` but not an add-on's, so without the allowlist entry the sanitizer would be skipped silently and cells would render without sanitizing once the site deletes its copy. The site's `SpreadsheetImport` is also used by another site class, so the site keeps its copy.
 
 **Rejected.** Moving `TriggerActivated` into the add-on: the site's route and its other listeners use it. Depending on the site class by import: it fails the rule that the add-on imports nothing from `App\`. Moving the template, script and styles: they are tied to the site's theme.
 

@@ -24,4 +24,4 @@ Before sanitizing, the modifier replaces `href="statamic://entry::<id>"` with th
 
 ## When HTMLPurifier fails
 
-The first failure is logged as a warning, the definition cache is abandoned for the rest of the process, and the cell is sanitized again without a cache. If that fails too, an error is logged and the cell is output as escaped text with its tags stripped, so no unsanitized markup reaches the page.
+The first failure is logged as a warning, the definition cache is abandoned for the rest of the process, and the cell is sanitized again without a cache. If that fails too, an error is logged and the cell is output as escaped text with its tags stripped, so no raw markup reaches the page.

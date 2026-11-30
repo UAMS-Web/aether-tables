@@ -7,7 +7,7 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [The importer logs "Refusing asset id outside the intended container"](#the-importer-logs-refusing-asset-id-outside-the-intended-container)
 - [The importer logs "Skipping duplicate TriggerActivated event processing"](#the-importer-logs-skipping-duplicate-triggeractivated-event-processing)
 - [A cell shows its text but the link does not work](#a-cell-shows-its-text-but-the-link-does-not-work)
-- [Cells show unsanitized markup](#cells-show-unsanitized-markup)
+- [Cells show raw markup](#cells-show-raw-markup)
 - [The sanitizer warns about its cache directory](#the-sanitizer-warns-about-its-cache-directory)
 - [Fixed](#fixed)
 
@@ -55,7 +55,7 @@ local.NOTICE: HandleTableDataImporterTrigger::handle: Skipping duplicate Trigger
 
 **Fix:** use a supported scheme, or publish the entry in the current site.
 
-## Cells show unsanitized markup
+## Cells show raw markup
 
 **Cause:** the template prints the value without `sanitize_table_cell`, or the modifier did not run. Statamic skips a modifier that is not on `statamic.antlers.allowedContentModifiers` for content data and returns the raw value. The add-on adds its own handle, but a host that replaces the list after the add-on boots drops it.
 

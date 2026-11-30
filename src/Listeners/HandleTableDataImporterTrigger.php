@@ -27,7 +27,7 @@ class HandleTableDataImporterTrigger
      *
      * A caller-supplied id containing `::` carries its own container prefix and
      * would otherwise resolve outside this container; the lookup is pinned here
-     * to prevent cross-container data exfiltration (UAMS-Web/uams-statamic-archive#863).
+     * to prevent cross-container data leaks (UAMS-Web/uams-statamic-archive#863).
      */
     private const string INTENDED_CONTAINER = 'table_spreadsheets';
 

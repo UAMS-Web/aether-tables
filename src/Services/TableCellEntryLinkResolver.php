@@ -13,7 +13,7 @@ use UAMSWeb\Aether\Tables\Modifiers\SanitizeTableCell;
  * Resolves `statamic://entry::<id>` links in table-cell HTML to the entry's URL.
  *
  * The importer writes a cell's internal link as an entry reference, and the site
- * treats that reference as the durable form of a link: the reference repointer
+ * treats that reference as the durable form of a link: the reference rewriter
  * rewrites it when an entry's id changes. {@see TableCellSanitizer} allows only
  * `http`, `https`, `mailto` and `tel`, so an unresolved reference loses its `href`
  * there. This runs first, on the rendered value only, so the stored cell keeps the

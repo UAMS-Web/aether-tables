@@ -27,7 +27,7 @@ use UAMSWeb\Aether\Tables\Listeners\HandleTableDataImporterTrigger;
  * Only the HTML branch sanitizes, because only it extracts markup. Delimited
  * cells are stored as the plain text they are (like manually-typed cells and the
  * spreadsheet-file importer), and — like every cell source — are neutralized at
- * the single render-time chokepoint, the `sanitize_table_cell` modifier in
+ * the single render-time choke point, the `sanitize_table_cell` modifier in
  * `resources/views/sets/_table.antlers.html`. Sanitizing delimited cells here
  * would wrongly entity-encode plain text in storage (e.g. `a & b`), which the
  * control-panel table editor would then show with literal entities.

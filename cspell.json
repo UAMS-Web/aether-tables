@@ -14,7 +14,29 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        {
+            // Fixture people in one test: crew names that stand in for entry titles and slugs.
+            "filename": "tests/Integration/Tables/TableCellEntryLinkResolverTest.php",
+            "words": ["chekov", "scotty", "uhura"]
+        },
+        {
+            // A non-ASCII string the multi-byte test needs, so the spelling is the test's input.
+            "filename": "tests/Integration/Tables/PastedTableParserTest.php",
+            "words": ["über", "outerinner"]
+        },
+        {
+            // The guard scripts are copies of upstream scripts: their identifiers and comments carry these
+            // words, and a reword would drift the copies from the originals.
+            "filename": [
+                "scripts/check-parallel-safe-tests.php",
+                "scripts/check-slowest-class.php",
+                "scripts/check-mutate-ignore.php",
+                "scripts/remote-ci-gate.test.mjs"
+            ],
+            "words": ["narrowings", "reroots", "fatals", "unparseable", "heredocs", "ungated"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -24,6 +46,8 @@
         ".git/**",
         ".claude/**",
         ".agents/**",
+        // The issue templates are copies of the shared skill's: their spelling is checked at the source.
+        ".github/ISSUE_TEMPLATE/**",
         ".cursor/**",
         "node_modules/**",
         "vendor/**",
