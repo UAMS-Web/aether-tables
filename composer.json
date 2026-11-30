@@ -57,7 +57,8 @@
         "php": "^8.4",
         "ezyang/htmlpurifier": "^4.19",
         "maatwebsite/excel": "^4.0",
-        "statamic/cms": "^6.35"
+        "statamic/cms": "^6.35",
+        "uams-web/aether-page-builder": ">=0.1 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",

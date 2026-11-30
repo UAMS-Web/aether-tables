@@ -1,0 +1,6 @@
+title: 'Stand-in for the host fieldset uamsweb_computed_content_usage'
+fields:
+  -
+    handle: usage
+    field:
+      type: text

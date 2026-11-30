@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWeb\Aether\Tables\ServiceProvider;
 use UAMSWeb\Aether\Tables\Services\TableCellSanitizer;
 use UAMSWeb\Aether\Tables\Tests\Support\Doubles\TriggerActivated;
@@ -102,4 +105,171 @@ it('leaves a host allowlist that is not a list unchanged', function (): void {
     bootProviderWith(null, '*');
 
     expect(config('statamic.antlers.allowedContentModifiers'))->toBe('*');
+});
+
+/**
+ * The sets the registry offers in the text group, by handle.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function textSets(BlockRegistry $registry): array
+{
+    $group = $registry->grouped(BlockRegistry::SET)['text'] ?? [];
+
+    /** @var array<string, array<string, mixed>> $sets */
+    $sets = Arr::array($group, 'sets', []);
+
+    return $sets;
+}
+
+/**
+ * Run the provider's table set registration, as it runs once every provider has registered.
+ *
+ * @param  string|null  $directory  A page builder registry directory to read instead of the installed one.
+ */
+function runTableSetRegistration(?string $directory = null): void
+{
+    $provider = app()->getProvider(ServiceProvider::class);
+    if (! $provider instanceof ServiceProvider) {
+        throw new RuntimeException('The add-on provider is not registered.');
+    }
+
+    if ($directory !== null) {
+        new ReflectionProperty($provider, 'pageBuilderRegistryDirectory')->setValue($provider, $directory);
+    }
+
+    new ReflectionMethod($provider, 'registerTableSet')->invoke($provider);
+}
+
+it('leaves the table set to a page builder whose shipped list names it', function (): void {
+    // Give the container an empty registry, as when this provider runs before the page builder fills it
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
+
+    // Run the registration against the installed page builder, whose v0.1.0 list names the set
+    runTableSetRegistration();
+
+    // Expect no registration here, so the page builder's later default registers without a collision
+    expect($registry->handles(BlockRegistry::SET))->not->toContain('table');
+    DefaultRegistrations::register($registry);
+    expect(textSets($registry)['table']['fields'] ?? null)->toBe([['import' => 'aether-page-builder::uamsweb_set_table']]);
+});
+
+it('registers the table set under its own fieldset once the page builder no longer ships it', function (): void {
+    // Point the provider at a page builder set list that omits the set
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    file_put_contents($directory.'/sets.json', '{}');
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
+
+    // Run the registration
+    runTableSetRegistration($directory);
+    unlink($directory.'/sets.json');
+    rmdir($directory);
+
+    // Expect this add-on's fieldset and the picker entry the site shows today
+    expect(textSets($registry)['table'] ?? null)->toBe([
+        'display' => 'Table',
+        'instructions' => 'Add a data table with headers, rows and columns.',
+        'icon' => 'layout-grid-dots',
+        'fields' => [['import' => 'aether-tables::uamsweb_set_table']],
+    ]);
+});
+
+it('registers the table set when the page builder list cannot be read', function (): void {
+    // Point the provider at a directory with no set list
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
+
+    // Run the registration
+    runTableSetRegistration($directory);
+    rmdir($directory);
+
+    // Expect the set under this add-on's fieldset rather than none
+    expect($registry->handles(BlockRegistry::SET))->toContain('table');
+});
+
+it('leaves the set alone when the registry already holds it', function (): void {
+    // Give the container a registry already holding the page builder's own registration
+    $registry = new BlockRegistry;
+    DefaultRegistrations::register($registry);
+    app()->instance(BlockRegistry::class, $registry);
+
+    // Run the registration again against a set list that omits it, so only the registry can stop it
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    file_put_contents($directory.'/sets.json', '{}');
+    runTableSetRegistration($directory);
+    unlink($directory.'/sets.json');
+    rmdir($directory);
+
+    // Expect the page builder's fieldset to stand, and no exception from a refused second fieldset
+    expect(textSets($registry)['table']['fields'] ?? null)->toBe([['import' => 'aether-page-builder::uamsweb_set_table']]);
+});
+
+it('registers the table set from register() once the application has booted', function (): void {
+    // Point a provider at a page builder set list that omits the set, and give the container an empty registry
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    file_put_contents($directory.'/sets.json', '{}');
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
+    $provider = new class(app()) extends ServiceProvider
+    {
+        public string $directory = '';
+
+        #[Override]
+        protected function shippedRegistryDirectory(): string
+        {
+            return $this->directory;
+        }
+    };
+    $provider->directory = $directory;
+
+    // Register it; the application is already booted, so the queued registration runs at once
+    $provider->register();
+    unlink($directory.'/sets.json');
+    rmdir($directory);
+
+    // Expect the set registered by the queued callback
+    expect($registry->handles(BlockRegistry::SET))->toContain('table');
+});
+
+it('lists the table set between the sets ordered either side of it', function (): void {
+    // Register one set ordered just before the table set and one just after, named so a tie would sort them wrongly
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    file_put_contents($directory.'/sets.json', '{}');
+    $registry = new BlockRegistry;
+    $registry->registerSet('after_table', 'x::after_table', ['group' => 'text', 'order' => 19, 'display' => 'Zed']);
+    $registry->registerSet('before_table', 'x::before_table', ['group' => 'text', 'order' => 21, 'display' => 'Aaa']);
+
+    app()->instance(BlockRegistry::class, $registry);
+
+    // Run the registration
+    runTableSetRegistration($directory);
+    unlink($directory.'/sets.json');
+    rmdir($directory);
+
+    // Expect the picker order the page builder's own copy gives it: order 19, then 20, then 21
+    expect(array_keys(textSets($registry)))->toBe(['after_table', 'table', 'before_table']);
+});
+
+it('finds the installed page builder registry directory by default', function (): void {
+    // Read the directory the provider derives from the registry class
+    $provider = app()->getProvider(ServiceProvider::class);
+    if (! $provider instanceof ServiceProvider) {
+        throw new RuntimeException('The add-on provider is not registered.');
+    }
+
+    $directory = new ReflectionMethod($provider, 'shippedRegistryDirectory')->invoke($provider);
+    if (! is_string($directory)) {
+        throw new RuntimeException('The registry directory is not a string.');
+    }
+
+    // Expect the directory holding the page builder's shipped set list
+    expect(is_file($directory.'/sets.json'))->toBeTrue();
 });
