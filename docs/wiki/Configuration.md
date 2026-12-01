@@ -1,4 +1,4 @@
-Written against v0.2.2.
+Written against v0.3.0.
 
 The settings of the add-on, under the `tables` config key. The add-on merges its defaults into that key, and a host's own top-level keys win, so a host that already has a `config/tables.php` keeps working.
 
