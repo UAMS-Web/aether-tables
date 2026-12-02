@@ -12,3 +12,7 @@ fields:
     handle: true_false
     field:
       type: text
+  -
+    handle: article
+    field:
+      type: text
