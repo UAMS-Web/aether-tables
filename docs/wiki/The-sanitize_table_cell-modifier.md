@@ -1,4 +1,4 @@
-Written against v0.3.0.
+Written against v0.3.1.
 
 The `sanitize_table_cell` Antlers modifier renders a table-cell value as safe inline HTML. Use it wherever a cell is printed, and print the result unescaped.
 
