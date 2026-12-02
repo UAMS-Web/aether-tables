@@ -6,21 +6,29 @@ use Statamic\Facades\Blueprint;
 use Statamic\Fields\Blueprint as FieldsBlueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\FieldsetRepository;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\Tables\ServiceProvider;
 
 /**
  * The add-on serves the `tables` collection's blueprint with the handle and field handles the site uses.
  *
  * The blueprint and the Table set name the host's fieldsets by their bare handles
- * (`uamsweb_common`, `uamsweb_common_block`, `uamsweb_common_table`,
- * `uamsweb_common_table_features`, `uamsweb_common_table_style` and
- * `uamsweb_computed_content_usage`); `tests/Fixtures/HostFieldsets/` stands in for them.
+ * (`uamsweb_common`, `uamsweb_common_table`, `uamsweb_common_table_features`,
+ * `uamsweb_common_table_style` and `uamsweb_computed_content_usage`);
+ * `tests/Fixtures/HostFieldsets/` stands in for them. The blueprint imports the common block
+ * fieldset from the page builder as `aether-page-builder::uamsweb_common_block`.
  *
  * @command  vendor/bin/pest tests/Integration/TablesCollectionTest.php
  */
 beforeEach(function (): void {
     // Read host fieldsets from the stand-ins, as the host would from its own directory
     app(FieldsetRepository::class)->setDirectory(__DIR__.'/../Fixtures/HostFieldsets');
+
+    // Serve the page builder's own fieldsets under its namespace, where its provider registers them in a host
+    app(FieldsetRepository::class)->addNamespace(
+        'aether-page-builder',
+        dirname((string) new ReflectionClass(BlockRegistry::class)->getFileName(), 2).'/resources/fieldsets',
+    );
 });
 
 /**
@@ -85,11 +93,19 @@ it('points each trigger at the field it reads', function (string $trigger, strin
     'paste' => ['table_data_paste_trigger', 'table_data_paste'],
 ]);
 
-it('serves the blueprint and the set byte for byte as they were in uams-statamic@6dd3bb2', function (string $path, string $hash): void {
-    // Expect the add-on's copy of each file moved from the host to be unchanged
+it('resolves the blueprint fields with the page builder common block fieldset and no host copy of it', function (): void {
+    // Read the fields, which resolves each imported fieldset; a missing one throws
+    $handles = tablesBlueprintFieldHandles();
+
+    // Expect the description field, imported from the page builder's namespaced fieldset
+    expect($handles)->toContain('description')
+        ->and(is_file(__DIR__.'/../Fixtures/HostFieldsets/uamsweb_common_block.yaml'))->toBeFalse();
+});
+
+it('serves the set byte for byte as it was in uams-statamic@6dd3bb2', function (string $path, string $hash): void {
+    // Expect the add-on's copy of the file moved from the host to be unchanged
     expect(hash_file('sha256', dirname(__DIR__, 2).'/'.$path))->toBe($hash);
 })->with([
-    'blueprint' => ['resources/collection-blueprints/tables/table.yaml', 'b5300cae004c42c1a90d196e7ae43d7ba4c4924dbe98fe493fd757fac2c33a4f'],
     'set' => ['resources/fieldsets/uamsweb_set_table.yaml', '36f96360ba35592bb740c83943b8404eccda2b6557a444e77dd38fe87fb9b2d8'],
 ]);
 
