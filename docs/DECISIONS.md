@@ -95,3 +95,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the fieldsets in the site and leaving the 2026-11-29 note standing: the inventory on `UAMS-Web/uams-statamic#1698` assigns all 19 fields to this add-on. Copying the em dash: the repository writes none.
 
 **Companion.** `UAMS-Web/aether-tables#120`. The site deletes its copies and requires the tagged version in its own pull request; until then both resolve, because the site's bare handles and this add-on's prefixed ones do not collide.
+
+## 2026-12-03: Pointed the Table set's shared fields at `aether-shared` (#125)
+
+**Decision.** The Table set's four references to `uamsweb_common` fields (`true_false` twice, `heading_level`, `align_other`) read `aether-shared::uamsweb_common.<handle>`, and the package requires `uams-web/aether-shared` `>=0.3 <1.0`, locked at `v0.3.0`. No field is added, removed or renamed.
+
+**Why.** Statamic resolves an unprefixed fieldset handle only from the site's own `resources/fieldsets`, so the references broke as missing fields once the site deletes its copies (`UAMS-Web/uams-statamic#1703`). The shared add-on serves those fields under its own namespace with the handles unchanged.
+
+**Rejected.** Leaving the bare handles for the site to keep: the site's deletion of its copies is the point of `UAMS-Web/uams-statamic#1646`. Copying the three fields into this add-on: they are shared by many add-ons, and a second copy would drift.
+
+**Companion.** `UAMS-Web/aether-tables#125`. The test stand-in `uamsweb_common` stays in `tests/Fixtures/HostFieldsets/` because the locked page builder (`v0.1.0`) still reads the host's copy in its common block fieldset.

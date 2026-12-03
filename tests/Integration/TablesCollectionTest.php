@@ -7,14 +7,16 @@ use Statamic\Fields\Blueprint as FieldsBlueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\FieldsetRepository;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 use UAMSWeb\Aether\Tables\ServiceProvider;
 
 /**
  * The add-on serves the `tables` collection's blueprint with the handle and field handles the site uses.
  *
- * The blueprint and the Table set name the host's remaining fieldsets by their bare handles
- * (`uamsweb_common` and `uamsweb_computed_content_usage`); `tests/Fixtures/HostFieldsets/` stands
- * in for them. The table fieldsets (`uamsweb_common_table`, `uamsweb_common_table_features` and
+ * The blueprint names the host's `uamsweb_computed_content_usage` fieldset by its bare handle, and the
+ * page builder's common block fieldset still reads the host's `uamsweb_common`; `tests/Fixtures/HostFieldsets/`
+ * stands in for both. The Table set names its shared fields as `aether-shared::uamsweb_common`, which
+ * `uams-web/aether-shared` serves. The table fieldsets (`uamsweb_common_table`, `uamsweb_common_table_features` and
  * `uamsweb_common_table_style`) are the add-on's own and are named `aether-tables::`. The blueprint
  * imports the common block fieldset from the page builder as `aether-page-builder::uamsweb_common_block`.
  *
@@ -23,6 +25,12 @@ use UAMSWeb\Aether\Tables\ServiceProvider;
 beforeEach(function (): void {
     // Read host fieldsets from the stand-ins, as the host would from its own directory
     app(FieldsetRepository::class)->setDirectory(__DIR__.'/../Fixtures/HostFieldsets');
+
+    // Serve the shared add-on's fieldsets under its namespace, where Statamic registers them in a host
+    app(FieldsetRepository::class)->addNamespace(
+        'aether-shared',
+        dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2).'/resources/fieldsets',
+    );
 
     // Serve the page builder's own fieldsets under its namespace, where its provider registers them in a host
     app(FieldsetRepository::class)->addNamespace(
@@ -110,7 +118,7 @@ it('serves each fieldset as pinned: moved from uams-statamic@4fc645a49, bar the 
     'common table' => ['resources/fieldsets/uamsweb_common_table.yaml', 'b47d49d30fd062f3dfaf7c636b60f11afd8f9aec50871b171722f8b5b72072e2'],
     'table features' => ['resources/fieldsets/uamsweb_common_table_features.yaml', '4bd38eaf1ea39d9710a2ca38fa469427f8d274ee55b08d55e00f7ce838429556'],
     'table style' => ['resources/fieldsets/uamsweb_common_table_style.yaml', '7e20b7edcc49fc5ad21620fa6943d9781252d0cacf78501545f631c4c0fae136'],
-    'set' => ['resources/fieldsets/uamsweb_set_table.yaml', '881a95018dbaf4e31c14c607b891f6dfe862ac69ac813a85609be1be602aad63'],
+    'set' => ['resources/fieldsets/uamsweb_set_table.yaml', 'cf5f8ae2cdc1a40305b640c7dd35369ae1da73de79d49b8440012ae8d27aa584'],
 ]);
 
 it('serves each moved fieldset from the add-on under the handles the site used', function (string $fieldset, array $handles): void {
@@ -156,4 +164,27 @@ it('loads the Table set fieldset with the fields the registry offers', function 
     // Expect its title and the field that decides how the table is defined
     expect($fieldset?->title())->toBe('UAMSWeb Bard Set, Table')
         ->and($fieldset?->fields()->all()->keys()->all())->toContain('create_query', 'table_entry', 'table_data');
+});
+
+it('serves the shared fields the Table set references from aether-shared, with the real field types', function (): void {
+    // Resolve the set through the add-on's namespace, which resolves each shared field it imports
+    $fieldset = app(FieldsetRepository::class)->find('aether-tables::uamsweb_set_table');
+    $types = $fieldset?->fields()->all()->map(fn (mixed $field): mixed => $field instanceof Field ? $field->type() : null);
+
+    // Expect the shared definitions, not the stand-in's text fields
+    expect($types?->only(['heading_query', 'heading_level', 'description_query', 'align'])->all())->toBe([
+        'heading_query' => 'true_false',
+        'heading_level' => 'select',
+        'description_query' => 'true_false',
+        'align' => 'button_group',
+    ]);
+});
+
+it('names every shared field by the aether-shared namespace and none by a bare handle', function (): void {
+    // Read the set's source, where each reference to a shared field is written
+    $source = (string) file_get_contents(dirname(__DIR__, 2).'/resources/fieldsets/uamsweb_set_table.yaml');
+
+    // Expect four prefixed references and no bare one
+    expect(substr_count($source, 'field: aether-shared::uamsweb_common.'))->toBe(4)
+        ->and(preg_match('/field:\s*uamsweb_common\./', $source))->toBe(0);
 });
