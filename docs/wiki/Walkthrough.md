@@ -1,4 +1,4 @@
-Written against v0.3.1.
+Written against v0.4.0.
 
 By the end of this page you will have a table in a `table_data` field, filled by pasting a copied table, and shown on a page with every cell sanitized.
 
