@@ -83,3 +83,15 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Registering unconditionally: it throws on the page builder v0.1.0's copy. A soft dependency guarded by `class_exists`: the registry class is needed to test the registration, and the sibling add-ons already require the page builder. Moving the shared `uamsweb_common_table*` fieldsets with the blueprint: the page builder's blocks import the same fieldsets by their unprefixed handles, so they move on their own ticket.
 
 **Companion.** `UAMS-Web/aether-tables#91`.
+
+---
+
+## 2026-12-02: Moved the three table fieldsets in under the add-on's namespace
+
+**Decision.** The 19 fields of `uamsweb_common_table` (5), `uamsweb_common_table_features` (11) and `uamsweb_common_table_style` (3) are served from `resources/fieldsets` as `aether-tables::<fieldset>`, with every field handle unchanged. The blueprint and the Table set name them with that prefix. Each file is the site's copy at `UAMS-Web/uams-statamic@4fc645a49`, except that the features file's `column_filter_columns` instructions use a colon where the site's copy has an em dash, and the set's references carry the prefix.
+
+**Why.** A field only one add-on uses belongs to that add-on (`UAMS-Web/uams-statamic#1646`). Only the namespace a field is served under changes, so stored entries and Bard content, which refer to handles, are unaffected.
+
+**Rejected.** Keeping the fieldsets in the site and leaving the 2026-11-29 note standing: the inventory on `UAMS-Web/uams-statamic#1698` assigns all 19 fields to this add-on. Copying the em dash: the repository writes none.
+
+**Companion.** `UAMS-Web/aether-tables#120`. The site deletes its copies and requires the tagged version in its own pull request; until then both resolve, because the site's bare handles and this add-on's prefixed ones do not collide.

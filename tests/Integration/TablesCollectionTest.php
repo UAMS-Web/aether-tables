@@ -12,11 +12,11 @@ use UAMSWeb\Aether\Tables\ServiceProvider;
 /**
  * The add-on serves the `tables` collection's blueprint with the handle and field handles the site uses.
  *
- * The blueprint and the Table set name the host's fieldsets by their bare handles
- * (`uamsweb_common`, `uamsweb_common_table`, `uamsweb_common_table_features`,
- * `uamsweb_common_table_style` and `uamsweb_computed_content_usage`);
- * `tests/Fixtures/HostFieldsets/` stands in for them. The blueprint imports the common block
- * fieldset from the page builder as `aether-page-builder::uamsweb_common_block`.
+ * The blueprint and the Table set name the host's remaining fieldsets by their bare handles
+ * (`uamsweb_common` and `uamsweb_computed_content_usage`); `tests/Fixtures/HostFieldsets/` stands
+ * in for them. The table fieldsets (`uamsweb_common_table`, `uamsweb_common_table_features` and
+ * `uamsweb_common_table_style`) are the add-on's own and are named `aether-tables::`. The blueprint
+ * imports the common block fieldset from the page builder as `aether-page-builder::uamsweb_common_block`.
  *
  * @command  vendor/bin/pest tests/Integration/TablesCollectionTest.php
  */
@@ -102,12 +102,52 @@ it('resolves the blueprint fields with the page builder common block fieldset an
         ->and(is_file(__DIR__.'/../Fixtures/HostFieldsets/uamsweb_common_block.yaml'))->toBeFalse();
 });
 
-it('serves the set byte for byte as it was in uams-statamic@6dd3bb2', function (string $path, string $hash): void {
-    // Expect the add-on's copy of the file moved from the host to be unchanged
+it('serves each fieldset as pinned: moved from uams-statamic@4fc645a49, bar the noted edits', function (string $path, string $hash): void {
+    // Expect the add-on's copy of each moved file to be the one pinned; the features fieldset and
+    // the set differ from the host copies only by the edits the decision log names
     expect(hash_file('sha256', dirname(__DIR__, 2).'/'.$path))->toBe($hash);
 })->with([
-    'set' => ['resources/fieldsets/uamsweb_set_table.yaml', '36f96360ba35592bb740c83943b8404eccda2b6557a444e77dd38fe87fb9b2d8'],
+    'common table' => ['resources/fieldsets/uamsweb_common_table.yaml', 'b47d49d30fd062f3dfaf7c636b60f11afd8f9aec50871b171722f8b5b72072e2'],
+    'table features' => ['resources/fieldsets/uamsweb_common_table_features.yaml', '4bd38eaf1ea39d9710a2ca38fa469427f8d274ee55b08d55e00f7ce838429556'],
+    'table style' => ['resources/fieldsets/uamsweb_common_table_style.yaml', '7e20b7edcc49fc5ad21620fa6943d9781252d0cacf78501545f631c4c0fae136'],
+    'set' => ['resources/fieldsets/uamsweb_set_table.yaml', '881a95018dbaf4e31c14c607b891f6dfe862ac69ac813a85609be1be602aad63'],
 ]);
+
+it('serves each moved fieldset from the add-on under the handles the site used', function (string $fieldset, array $handles): void {
+    // Resolve the fieldset through the add-on's namespace, as Statamic does for a namespaced handle
+    $resolved = app(FieldsetRepository::class)->find('aether-tables::'.$fieldset);
+
+    // Expect every handle the host served, unchanged and in order
+    expect($resolved?->fields()->all()->keys()->all())->toBe($handles);
+})->with([
+    'common table' => ['uamsweb_common_table', ['caption', 'first_row_headers', 'first_column_headers', 'last_row_footers', 'table_data']],
+    'table features' => ['uamsweb_common_table_features', [
+        'sorting_enable', 'search_enable', 'pagination_enable', 'pagination_count', 'pagination_change_enable',
+        'info_enable', 'horizontal_scroll_enable', 'column_filter_enable', 'column_filter_columns',
+        'responsive_stack_enable', 'responsive_stack_breakpoint',
+    ]],
+    'table style' => ['uamsweb_common_table_style', ['striped', 'fixed_width_table_cells', 'row_hover_highlighting']],
+]);
+
+it('serves the blueprint table fields from the add-on, with the real field types', function (): void {
+    // Read the fields the blueprint resolves; the host stand-ins no longer define any table field
+    /** @var FieldsBlueprint $blueprint */
+    $blueprint = Blueprint::in('collections.tables')->get('table');
+    $types = $blueprint->fields()->all()->map(fn (mixed $field): mixed => $field instanceof Field ? $field->type() : null);
+
+    // Expect the add-on's definitions, not a stand-in text field
+    expect($types->only(['table_data', 'striped', 'responsive_stack_breakpoint', 'pagination_count'])->all())->toBe([
+        'table_data' => 'table',
+        'striped' => 'toggle',
+        'pagination_count' => 'integer',
+        'responsive_stack_breakpoint' => 'select',
+    ]);
+});
+
+it('leaves no table fieldset in the host stand-ins', function (string $fieldset): void {
+    // Expect the stand-in directory to hold none of the fieldsets the add-on now serves
+    expect(is_file(__DIR__.'/../Fixtures/HostFieldsets/'.$fieldset.'.yaml'))->toBeFalse();
+})->with(['uamsweb_common_table', 'uamsweb_common_table_features', 'uamsweb_common_table_style']);
 
 it('loads the Table set fieldset with the fields the registry offers', function (): void {
     // Resolve the fieldset the registered set imports, as Statamic does for a namespaced handle

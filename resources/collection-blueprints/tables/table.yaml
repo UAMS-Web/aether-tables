@@ -75,14 +75,14 @@ tabs:
               related_field: table_data_paste
           -
             handle: table_data
-            field: uamsweb_common_table.table_data
+            field: aether-tables::uamsweb_common_table.table_data
             config:
               validate:
                 - 'required_without:table_data_importer'
               localizable: false
           -
             handle: caption
-            field: uamsweb_common_table.caption
+            field: aether-tables::uamsweb_common_table.caption
             config:
               localizable: false
       -
@@ -90,30 +90,30 @@ tabs:
         fields:
           -
             handle: first_row_headers
-            field: uamsweb_common_table.first_row_headers
+            field: aether-tables::uamsweb_common_table.first_row_headers
             config:
               localizable: false
               visibility: read_only
           -
             handle: first_column_headers
-            field: uamsweb_common_table.first_column_headers
+            field: aether-tables::uamsweb_common_table.first_column_headers
             config:
               localizable: false
           -
             handle: last_row_footers
-            field: uamsweb_common_table.last_row_footers
+            field: aether-tables::uamsweb_common_table.last_row_footers
             config:
               localizable: false
       -
         display: 'Table Style'
         fields:
           -
-            import: uamsweb_common_table_style
+            import: aether-tables::uamsweb_common_table_style
       -
         display: 'Table Features'
         fields:
           -
-            import: uamsweb_common_table_features
+            import: aether-tables::uamsweb_common_table_features
   sidebar:
     display: Sidebar
     sections:
