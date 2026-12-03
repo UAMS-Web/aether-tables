@@ -1,4 +1,4 @@
-Written against v0.4.0.
+Written against v0.4.1.
 
 An editor has a table in a CSV, XLS or XLSX file and wants it in a `table_data` field.
 
