@@ -1,4 +1,4 @@
-Written against v0.4.0.
+Written against v0.4.1.
 
 A table cell holds HTML, typically a link or emphasis, and the template has to show it without opening the page to injected markup.
 

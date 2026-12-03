@@ -12,7 +12,7 @@ Table sanitizing and pasted-table handling for Statamic's editors, by UAMS Web S
 
 - The three table fieldsets the blueprint and set use, served as `aether-tables::uamsweb_common_table`, `aether-tables::uamsweb_common_table_features` and `aether-tables::uamsweb_common_table_style`, with every field handle unchanged.
 
-The collection definition, its entries, the fieldsets the blueprint and set still import from the site (`uamsweb_common` and `uamsweb_computed_content_usage`), and the Table set's template, script and styles belong to the site and stay in the site.
+The collection definition, its entries, the `uamsweb_computed_content_usage` fieldset the blueprint still imports from the site, and the Table set's template, script and styles belong to the site and stay in the site.
 
 ## Requirements
 
