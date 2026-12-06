@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Illuminate\Support\Arr;
 use Statamic\Facades\Addon;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
-use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWeb\Aether\Tables\ServiceProvider;
 use UAMSWeb\Aether\Tables\Services\TableCellSanitizer;
 use UAMSWeb\Aether\Tables\Tests\Support\Doubles\TriggerActivated;
@@ -142,16 +141,22 @@ function runTableSetRegistration(?string $directory = null): void
 }
 
 it('leaves the table set to a page builder whose shipped list names it', function (): void {
-    // Give the container an empty registry, as when this provider runs before the page builder fills it
+    // Point the provider at a page builder set list that names the set, as a release before v0.5.0 ships it,
+    // and give the container an empty registry, as when this provider runs before the page builder fills it
+    $directory = sys_get_temp_dir().'/tables-pb-'.uniqid();
+    mkdir($directory);
+    file_put_contents($directory.'/sets.json', '{"table": {}}');
     $registry = new BlockRegistry;
     app()->instance(BlockRegistry::class, $registry);
 
-    // Run the registration against the installed page builder, whose v0.1.0 list names the set
-    runTableSetRegistration();
+    // Run the registration
+    runTableSetRegistration($directory);
+    unlink($directory.'/sets.json');
+    rmdir($directory);
 
-    // Expect no registration here, so the page builder's later default registers without a collision
+    // Expect no registration here, so the page builder's later registration of the set does not collide
     expect($registry->handles(BlockRegistry::SET))->not->toContain('table');
-    DefaultRegistrations::register($registry);
+    $registry->registerSet('table', 'aether-page-builder::uamsweb_set_table', ['group' => 'text', 'order' => 20]);
     expect(textSets($registry)['table']['fields'] ?? null)->toBe([['import' => 'aether-page-builder::uamsweb_set_table']]);
 });
 
@@ -193,9 +198,10 @@ it('registers the table set when the page builder list cannot be read', function
 });
 
 it('leaves the set alone when the registry already holds it', function (): void {
-    // Give the container a registry already holding the page builder's own registration
+    // Give the container a registry already holding the page builder's own registration of the set
     $registry = new BlockRegistry;
-    DefaultRegistrations::register($registry);
+    $registry->registerSet('table', 'aether-page-builder::uamsweb_set_table', ['group' => 'text', 'order' => 20]);
+
     app()->instance(BlockRegistry::class, $registry);
 
     // Run the registration again against a set list that omits it, so only the registry can stop it
