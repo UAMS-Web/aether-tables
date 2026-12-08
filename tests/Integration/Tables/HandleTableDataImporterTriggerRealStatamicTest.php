@@ -49,7 +49,8 @@ function importerScratch(bool $remove = false): string
 
     // Make a directory unique to this worker and test
     if ($dir === null) {
-        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'importer-real-'.uniqid('', true);
+        // Strip a trailing separator: macOS returns `/var/tmp/` when `TMPDIR` is unset, which would keep a double slash the asset's resolved path does not
+        $dir = rtrim(sys_get_temp_dir(), '/\\').DIRECTORY_SEPARATOR.'importer-real-'.uniqid('', true);
         mkdir($dir, 0755, true);
     }
 
