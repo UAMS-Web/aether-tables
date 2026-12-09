@@ -1,5 +1,3 @@
-Written against v0.4.1.
-
 The two triggers the add-on handles. The add-on listens for the class named in the [`trigger_event`](Configuration.md) setting. The event it receives carries three public properties: `entry` (an entry or `null`), `triggerHandle` and `formValues`. Each listener ignores an event whose `triggerHandle` is not its own, so both compose with the site's other listeners.
 
 Each listener returns an array of field values for the Control Panel to apply to the open form, or an empty array for no change.
