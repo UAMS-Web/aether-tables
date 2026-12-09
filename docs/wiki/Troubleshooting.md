@@ -1,5 +1,3 @@
-Written against v0.4.1.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [A trigger does nothing](#a-trigger-does-nothing)

@@ -1,5 +1,3 @@
-Written against v0.4.1.
-
 By the end of this page you will have a table in a `table_data` field, filled by pasting a copied table, and shown on a page with every cell sanitized.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-tables#installation)) in a Statamic 6.35 or later site. The add-on listens for an event the site dispatches when a trigger field is activated in the Control Panel. The add-on serves the `tables` collection's `table` blueprint, which defines the fields below; the table fieldsets that blueprint imports (`uamsweb_common_table`, `uamsweb_common_table_features` and `uamsweb_common_table_style`) are the add-on's own, and the Table set reads its shared fields from `aether-shared` (`aether-shared::uamsweb_common`), so the site supplies only `uamsweb_computed_content_usage`. See [Triggers](Triggers.md) for the contract.
