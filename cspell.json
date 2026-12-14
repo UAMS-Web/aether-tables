@@ -30,8 +30,6 @@
             // words, and a reword would drift the copies from the originals.
             "filename": [
                 "scripts/check-parallel-safe-tests.php",
-                "scripts/check-slowest-class.php",
-                "scripts/check-mutate-ignore.php",
                 "scripts/remote-ci-gate.test.mjs"
             ],
             "words": ["narrowings", "reroots", "fatals", "unparseable", "heredocs", "ungated"]

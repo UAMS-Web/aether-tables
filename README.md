@@ -17,7 +17,7 @@ The collection definition, its entries, the `uamsweb_computed_content_usage` fie
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.35 or later
+- Statamic 6.43.2 or later
 - [`uams-web/aether-page-builder`](https://github.com/UAMS-Web/aether-page-builder), which holds the registry the Table set registers with
 - A host application that supplies the fieldsets listed above, which the blueprint and set import by their unprefixed handles
 
