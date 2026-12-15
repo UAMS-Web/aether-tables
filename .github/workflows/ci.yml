@@ -1,18 +1,20 @@
 name: CI
 
 # The shared job chain (Composer validate, synced files, no-emoji, aggregate-needs, Pint, Rector,
-# PHPStan, mutate-ignore, mutate and Pest) is called from UAMS-Web/uams-ci-workflows at a release
-# tag; its source is `.claude/skills/code-quality/templates/ci-reusable.yml` in
+# PHPStan, mutate-ignore, mutate, Pest and Changed tests against base) is called from
+# UAMS-Web/uams-ci-workflows at a release tag; its source is `.claude/skills/code-quality/templates/ci-reusable.yml` in
 # UAMS-Web/uams-claude-skills. The jobs below the call are the ones the chain does not provide.
 # When a job's command changes here, change the matching `composer` script (and the other way
 # round). The shared setup lives in `.github/actions/setup/action.yml`.
 #
 # - The pinned reference: `uses:` names a tag, never a branch, so a change to the shared chain
-#   reaches this repository only when the tag here moves. Dependabot does not move it.
+#   reaches this repository only when the tag here moves. Dependabot opens a pull request to move
+#   it; `.github/dependabot.yml` ignores only the `pr-body-checks.yml` pin.
 # - Inputs: `linux-only: true` keeps every job on `ubuntu-latest`. Dropping it adds Windows and
 #   macOS legs to the jobs the chain classifies for all three platforms (`mutate-ignore` and
 #   `pest`); that is a separate decision from this file. `mutate-paths` is the path the `mutate`
-#   job selects changed PHP files from.
+#   job selects changed PHP files from. `changed-tests-paths` names the test directories that
+#   `Changed tests against base` compares.
 # - What the `mutate` job mutates depends on the event. A pull request and a push to `main` mutate
 #   only the PHP files under `mutate-paths` that the commit adds, changes or renames; a commit that
 #   changes none passes with nothing mutated. The full pass over everything `composer mutate`
@@ -79,6 +81,29 @@ jobs:
     with:
       linux-only: true
       mutate-paths: src
+      changed-tests-paths: tests/Unit tests/Integration
+
+  # The chain has no job that reads security advisories. A newly published advisory against a locked
+  # package fails every pull request, and the weekly run, until the package is moved or the advisory
+  # is added to `config.audit.ignore` in `composer.json` with a reason.
+  composer-audit:
+    name: Composer audit (security advisories)
+    runs-on: ubuntu-latest
+    # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
+    if: vars.RUN_REMOTE_CI != 'false'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Reads `composer.lock`, so it needs no install. `--abandoned=ignore` leaves abandoned-package
+      # reports out: the command fails on them by default, and they are not security advisories.
+      - run: composer audit --locked --abandoned=ignore
 
   # The chain checks the emoji sweep; it does not check the decision log.
   decision-log:
@@ -95,7 +120,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   scripts:
     name: Guard-script tests (vitest)
@@ -191,19 +216,18 @@ jobs:
       - run: composer test:parallel-safe
 
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
-  # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
-  # Pest) against the others:
+  # job above runs one combination. These legs run against the others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
-  #     pulled to their lowest, so an API newer than the declared floor fails here.
-  #   - php85: the locked dependencies on PHP 8.5.
+  #     pulled to their lowest, so an API newer than the declared floor fails Larastan or Pest here.
+  #   - php85: Pest on the locked dependencies under PHP 8.5. It runs no Larastan, because
+  #     `phpstan.neon.dist` pins `phpVersion` to 8.4, so the analysis would repeat the chain's.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number for the same reason: the ruleset's list stays stable.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`. No
+  # job here is required by name; `CI` needs both.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest
@@ -240,7 +264,6 @@ jobs:
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
 
-      - run: composer stan
       - run: composer test
 
   # The one check a ruleset requires from this workflow. Keep `needs:` naming the call and every
@@ -249,6 +272,7 @@ jobs:
     name: CI
     needs:
       - checks
+      - composer-audit
       - decision-log
       - scripts
       - spell

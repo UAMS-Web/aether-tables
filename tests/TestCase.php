@@ -67,8 +67,28 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
+     * The add-on manifest path for a parallel worker token, or null outside a
+     * parallel run. It is relative to the application's base path, because
+     * Statamic treats a Windows drive path as relative.
+     *
+     * @param  mixed  $token  The parallel worker token, or null outside a parallel run.
+     * @return ?string The worker's manifest path, or null without a usable token.
+     */
+    public static function addonsCachePath(mixed $token): ?string
+    {
+        return is_string($token) || is_int($token) ? "bootstrap/cache/test_{$token}_addons.php" : null;
+    }
+
+    /**
      * Register the Excel package, which a host discovers through Composer but
      * Testbench does not, beside Statamic's own providers.
+     *
+     * This method also gives each parallel worker its own add-on manifest.
+     * Testbench's workers share one application skeleton, and Testbench gives each
+     * its own `services.php` and `packages.php` but not Statamic's `addons.php`,
+     * which two workers rewriting at once can fail to replace on Windows (#181).
+     * Statamic reads `STATAMIC_ADDONS_CACHE` when its provider registers, and this
+     * method runs before that, while `getEnvironmentSetUp()` runs after it.
      *
      * @param  Application  $app  The application being configured.
      * @return list<class-string>
@@ -76,6 +96,12 @@ abstract class TestCase extends AddonTestCase
     #[\Override]
     protected function getPackageProviders($app): array
     {
+        // Point Statamic's add-on manifest at this worker's file, if any
+        $manifest = self::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($manifest !== null) {
+            $_SERVER['STATAMIC_ADDONS_CACHE'] = $manifest;
+        }
+
         return [...parent::getPackageProviders($app), ExcelServiceProvider::class];
     }
 

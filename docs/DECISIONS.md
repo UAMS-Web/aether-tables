@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -105,3 +105,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the bare handles for the site to keep: the site's deletion of its copies is the point of `UAMS-Web/uams-statamic#1646`. Copying the three fields into this add-on: they are shared by many add-ons, and a second copy would drift.
 
 **Companion.** `UAMS-Web/aether-tables#125`. The test stand-in `uamsweb_common` stays in `tests/Fixtures/HostFieldsets/` because the locked page builder (`v0.1.0`) still reads the host's copy in its common block fieldset.
+
+## 2026-12-14: Raise the `statamic/cms` floor to `^6.43.2` (#180)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`. Every repository raises its floor to the same release, decided by the repository owner.
+
+**Why.** `uams-web/patches-statamic-cms` pins an exact 6.43 release and the version in use is on 6.43 or later, so the older releases that `^6.35` allowed were not tested.
+
+**Rejected.** Keeping `^6.35`: it promises releases that nothing in use runs.
+
+**Companion.** https://github.com/UAMS-Web/aether-tables/issues/180
