@@ -215,6 +215,25 @@ jobs:
       # Dependency-free, so it needs PHP and nothing else.
       - run: composer test:parallel-safe
 
+  # The chain has no job for the mutation-instrument check: it proves a mutant child process can
+  # launch and reach test discovery, so a mutation score is not fabricated (`composer ci` runs it
+  # locally as `test:mutation-instrument`). It needs the installed Pest, so it runs after the
+  # shared setup. Exit 1 or 2 from the script fails the job.
+  mutation-instrument:
+    name: Mutation instrument (child launch)
+    runs-on: ubuntu-latest
+    # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
+    if: vars.RUN_REMOTE_CI != 'false'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          php-version: '8.4'
+          coverage: pcov
+
+      - run: composer test:mutation-instrument
+
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
   # job above runs one combination. These legs run against the others:
   #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
@@ -278,6 +297,7 @@ jobs:
       - spell
       - built-assets
       - parallel-safe
+      - mutation-instrument
       - compatibility-lowest
       - compatibility-php85
     # Deliberately not the RUN_REMOTE_CI gate: a skipped aggregate would read as a pass.
