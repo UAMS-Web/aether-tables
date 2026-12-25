@@ -14,7 +14,10 @@ name: CI
 #   macOS legs to the jobs the chain classifies for all three platforms (`mutate-ignore` and
 #   `pest`); that is a separate decision from this file. `mutate-paths` is the path the `mutate`
 #   job selects changed PHP files from. `changed-tests-paths` names the test directories that
-#   `Changed tests against base` compares.
+#   `Changed tests against base` compares. `compatibility-highest: true` turns on the chain's
+#   `Compatibility highest statamic/cms` job, which raises `statamic/cms` and its dependencies to
+#   the newest versions `composer.json` allows and runs `composer stan` and `composer test`; the
+#   lock stays held at 6.43.x, so this job is what shows a newer release breaking the add-on.
 # - What the `mutate` job mutates depends on the event. A pull request and a push to `main` mutate
 #   only the PHP files under `mutate-paths` that the commit adds, changes or renames; a commit that
 #   changes none passes with nothing mutated. The full pass over everything `composer mutate`
@@ -82,6 +85,7 @@ jobs:
       linux-only: true
       mutate-paths: src
       changed-tests-paths: tests/Unit tests/Integration
+      compatibility-highest: true
 
   # The chain has no job that reads security advisories. A newly published advisory against a locked
   # package fails every pull request, and the weekly run, until the package is moved or the advisory
