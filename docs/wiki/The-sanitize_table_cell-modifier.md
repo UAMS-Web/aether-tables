@@ -14,7 +14,7 @@ The modifier takes no parameters. Steps for linking to entries are in [Showing t
 
 Every other tag is removed. A `script` element is removed with its content, and the text of other removed tags stays. Attributes outside the table above, such as `onclick`, are removed. A bare `&` in the text is output as `&amp;`.
 
-A value that is not a string or number produces an empty string, as does an empty one.
+A string, a number or a Boolean is converted to a string first: `true` becomes `1` and `false` becomes an empty string. A value that is null, an array or an object produces an empty string, as does an empty one.
 
 ## Entry links
 

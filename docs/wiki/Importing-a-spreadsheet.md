@@ -2,7 +2,7 @@ An editor has a table in a CSV, XLS or XLSX file and wants it in a `table_data` 
 
 ## Steps
 
-1. Upload the file to the asset container with the handle `table_spreadsheets`. The importer reads only from that container.
+1. Upload the file to the asset container with the handle `table_spreadsheets`. The importer reads only from that container. The add-on does not create it: the site defines the container, and there is nothing to upload to until it does.
 2. In the entry's `table_data_importer` field, select the uploaded file.
 3. Activate the `table_data_importer_trigger` field.
 4. The Control Panel fills `table_data` with the file's rows. Save the entry to keep them.
