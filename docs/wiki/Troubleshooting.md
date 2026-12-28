@@ -11,7 +11,15 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 
 ## A trigger does nothing
 
-Activating `table_data_paste_trigger` or `table_data_importer_trigger` leaves `table_data` as it was, and the log holds nothing from the add-on.
+Activating `table_data_paste_trigger` or `table_data_importer_trigger` leaves `table_data` as it was. An import with no usable file logs the importer's own warning or error (see the entries below), and a paste with no usable rows logs nothing of its own.
+
+While the listeners are registered, the importer also logs a warning for every trigger that is not its own, a paste included:
+
+```text
+local.WARNING: HandleTableDataImporterTrigger::handle: Trigger handle does not match, skipping listener
+```
+
+That line is not a fault. It shows that the event reached the add-on, so its absence for a trigger the site dispatches points to the cause below.
 
 **Cause:** the add-on listens for the class in `tables.trigger_event`, and registers nothing when that value is empty. If the site dispatches a differently named event, no listener runs. A paste with no usable rows also returns no value.
 
