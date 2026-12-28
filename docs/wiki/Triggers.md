@@ -24,6 +24,7 @@ It returns no change when the field is missing, is not a string, or yields no ro
 Reads an uploaded spreadsheet. See [Importing a spreadsheet](Importing-a-spreadsheet.md) for the steps.
 
 - The asset is looked up in the `table_spreadsheets` container only. A bare path is resolved inside it, an id prefixed `table_spreadsheets::` is accepted, and an id that names any other container is refused with a warning.
+- A trigger handle that is not `table_data_importer_trigger` returns no change. Through v0.4.4 it logged a warning for each one, a paste included. Not yet released: the release after v0.4.4 logs nothing for it.
 - The extension, in any letter case, has to be `csv`, `xls` or `xlsx`.
 - The value of `table_data_importer` can be an id or a list of ids, and the first is used.
 - Each of these returns no change and is logged: no asset selected, an id that is not a string, an id naming another container, an asset that does not exist or has another extension, a file that cannot be read, and a path Flysystem rejects (such as `../`).
