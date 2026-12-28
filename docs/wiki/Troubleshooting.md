@@ -13,13 +13,13 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 
 Activating `table_data_paste_trigger` or `table_data_importer_trigger` leaves `table_data` as it was. An import with no usable file logs the importer's own warning or error (see the entries below), and a paste with no usable rows logs nothing of its own.
 
-While the listeners are registered, the importer also logs a warning for every trigger that is not its own, a paste included:
+Through v0.4.4, while the listeners are registered, the importer logs a warning for every trigger that is not its own, a paste included. Not yet released: the release after v0.4.4 ignores another listener's trigger without logging, as the paste listener does.
 
 ```text
 local.WARNING: HandleTableDataImporterTrigger::handle: Trigger handle does not match, skipping listener
 ```
 
-That line is not a fault. It shows that the event reached the add-on, so its absence for a trigger the site dispatches points to the cause below.
+That line is not a fault. In a release that still logs it, it shows that the event reached the add-on, so its absence for a trigger the site dispatches points to the cause below. Once the release that drops it is installed, no line appears for another trigger, so check the cause below by activating `table_data_importer_trigger` with no asset selected, which logs an error.
 
 **Cause:** the add-on listens for the class in `tables.trigger_event`, and registers nothing when that value is empty. If the site dispatches a differently named event, no listener runs. A paste with no usable rows also returns no value.
 

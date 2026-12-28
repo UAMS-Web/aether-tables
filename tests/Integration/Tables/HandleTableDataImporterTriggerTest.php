@@ -363,7 +363,7 @@ it('logs a mismatched trigger and reads nothing', function (): void {
 
     expect((new HandleTableDataImporterTrigger)->handle($event))->toBe([]);
 
-    $log->shouldHaveReceived('warning')->once()->with('HandleTableDataImporterTrigger::handle: Trigger handle does not match, skipping listener');
+    $log->shouldNotHaveReceived('warning');
     $log->shouldNotHaveReceived('error');
 });
 

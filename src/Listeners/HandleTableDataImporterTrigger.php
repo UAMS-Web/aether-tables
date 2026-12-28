@@ -78,9 +78,7 @@ class HandleTableDataImporterTrigger
 
         // Check if the trigger handle matches the expected value
         if ($event->triggerHandle !== 'table_data_importer_trigger') {
-            // Log warning about mismatched trigger handle
-            Log::warning('HandleTableDataImporterTrigger::handle: Trigger handle does not match, skipping listener');
-
+            // Another listener's trigger: ignore it silently, as the paste listener does
             // Return empty array to indicate no changes
             return [];
         }
