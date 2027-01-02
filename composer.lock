@@ -9873,16 +9873,16 @@
         },
         {
             "name": "uams-web/aether-page-builder",
-            "version": "v0.9.1",
+            "version": "v0.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-page-builder.git",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b"
+                "reference": "90aae875d1e6731945af61cf77b5ad4609efd4a7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/30b79c8ce4eac9ec8e37d807da981f1b938b720b",
-                "reference": "30b79c8ce4eac9ec8e37d807da981f1b938b720b",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-page-builder/zipball/90aae875d1e6731945af61cf77b5ad4609efd4a7",
+                "reference": "90aae875d1e6731945af61cf77b5ad4609efd4a7",
                 "shasum": ""
             },
             "require": {
@@ -9945,8 +9945,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-page-builder/issues",
                 "source": "https://github.com/UAMS-Web/aether-page-builder"
             },
-            "time": "2026-12-15T15:35:49+00:00",
-            "published-time": "2026-12-15T15:38:16+00:00"
+            "time": "2027-01-01T19:05:57+00:00",
+            "published-time": "2027-01-01T19:11:56+00:00"
         },
         {
             "name": "uams-web/aether-scss-importer",
