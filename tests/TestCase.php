@@ -26,7 +26,7 @@ abstract class TestCase extends AddonTestCase
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
-     * test case sets the shared one.
+     * test case sets the shared one, and its own search index directory.
      *
      * Every authenticated Control Panel page asks Statamic's license check, which
      * takes a file lock in the `outpost` cache store. Statamic's `AddonTestCase`
@@ -52,6 +52,25 @@ abstract class TestCase extends AddonTestCase
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
         }
+
+        // Point the local search index at this worker's directory, if any: saving an entry
+        // writes the index, and two workers creating one shared directory race (#239)
+        $search = self::searchIndexPath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($search !== null) {
+            $app['config']->set('statamic.search.drivers.local.path', $search);
+        }
+    }
+
+    /**
+     * The local search index directory for a parallel worker token, or null
+     * outside a parallel run.
+     *
+     * @param  mixed  $token  The parallel worker token, or null outside a parallel run.
+     * @return ?string The worker's search index directory, or null without a usable token.
+     */
+    public static function searchIndexPath(mixed $token): ?string
+    {
+        return is_string($token) || is_int($token) ? storage_path("statamic/search-{$token}") : null;
     }
 
     /**
